@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b5fd9"/>
+      <stop offset="1" stop-color="#14171c"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- stylised bone -->
+  <g transform="rotate(-45 256 256)" fill="#f1e6cc">
+    <rect x="206" y="150" width="100" height="212" rx="30"/>
+    <circle cx="214" cy="150" r="52"/>
+    <circle cx="298" cy="150" r="52"/>
+    <circle cx="214" cy="362" r="52"/>
+    <circle cx="298" cy="362" r="52"/>
+  </g>
+  <!-- nerve accent -->
+  <path d="M120 392 C 190 330, 230 420, 300 350 S 390 300, 400 250" fill="none" stroke="#f2c94c" stroke-width="16" stroke-linecap="round"/>
+</svg>

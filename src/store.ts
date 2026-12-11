@@ -1,0 +1,79 @@
+import { create } from 'zustand';
+import type { LayerId, LayerIndex, PartRef, RegionId } from './types';
+
+interface LayerState {
+  visible: boolean;
+  opacity: number;
+}
+
+interface AppState {
+  index: Partial<Record<LayerId, LayerIndex>>;
+  layers: Record<LayerId, LayerState>;
+  /** Layers whose 3D model has been requested (kept loaded once shown). */
+  loaded: LayerId[];
+  region: RegionId;
+  showOptional: boolean;
+  selected: PartRef | null;
+  hovered: PartRef | null;
+  hideOthers: boolean;
+  /** Incremented to ask the viewer to frame the selection (or reset). */
+  focusTick: number;
+  resetTick: number;
+  setIndex: (layer: LayerId, idx: LayerIndex) => void;
+  toggleLayer: (layer: LayerId) => void;
+  setOpacity: (layer: LayerId, opacity: number) => void;
+  setRegion: (r: RegionId) => void;
+  setShowOptional: (v: boolean) => void;
+  select: (ref: PartRef | null, focus?: boolean) => void;
+  setHovered: (ref: PartRef | null) => void;
+  setHideOthers: (v: boolean) => void;
+  resetView: () => void;
+}
+
+export const sameRef = (a: PartRef | null, b: PartRef | null) =>
+  !!a && !!b && a.layer === b.layer && a.pid === b.pid;
+
+export const useStore = create<AppState>((set) => ({
+  index: {},
+  layers: {
+    skeleton: { visible: true, opacity: 1 },
+    muscles: { visible: false, opacity: 1 },
+    nerves: { visible: false, opacity: 1 },
+  },
+  loaded: ['skeleton'],
+  region: 'all',
+  showOptional: false,
+  selected: null,
+  hovered: null,
+  hideOthers: false,
+  focusTick: 0,
+  resetTick: 0,
+  setIndex: (layer, idx) => set((s) => ({ index: { ...s.index, [layer]: idx } })),
+  toggleLayer: (layer) =>
+    set((s) => {
+      const visible = !s.layers[layer].visible;
+      const selected = !visible && s.selected?.layer === layer ? null : s.selected;
+      const loaded = s.loaded.includes(layer) ? s.loaded : [...s.loaded, layer];
+      return { layers: { ...s.layers, [layer]: { ...s.layers[layer], visible } }, selected, loaded };
+    }),
+  setOpacity: (layer, opacity) =>
+    set((s) => ({ layers: { ...s.layers, [layer]: { ...s.layers[layer], opacity } } })),
+  setRegion: (region) => set({ region }),
+  setShowOptional: (showOptional) => set({ showOptional }),
+  select: (ref, focus = true) =>
+    set((s) => {
+      if (!ref) return { selected: null };
+      const part = s.index[ref.layer]?.parts[ref.pid];
+      // make sure the chosen part can actually be seen
+      const layers = s.layers[ref.layer].visible
+        ? s.layers
+        : { ...s.layers, [ref.layer]: { ...s.layers[ref.layer], visible: true } };
+      const region = part && s.region !== 'all' && s.region !== part.region ? 'all' : s.region;
+      const showOptional = s.showOptional || (part ? ['fascia', 'bursa'].includes(part.kind) : false);
+      const loaded = s.loaded.includes(ref.layer) ? s.loaded : [...s.loaded, ref.layer];
+      return { selected: ref, layers, region, showOptional, loaded, focusTick: focus ? s.focusTick + 1 : s.focusTick };
+    }),
+  setHovered: (hovered) => set({ hovered }),
+  setHideOthers: (hideOthers) => set({ hideOthers }),
+  resetView: () => set((s) => ({ selected: null, resetTick: s.resetTick + 1 })),
+}));
