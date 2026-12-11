@@ -9,7 +9,9 @@ phones as an app (PWA).
 - **Tap any structure** to highlight it and read about it: structure, nerve
   supply, blood supply, function and clinical notes. "Show only this" hides
   everything else.
-- **Search** across about 1,500 named structures.
+- **Search** across about 1,500 named structures, plus **muscle groups** such
+  as hip flexors, quadriceps, hamstrings and rotator cuff. Choosing a group
+  highlights all its muscles together (see `src/groups.ts` to add more).
 - **Region filter:** head & neck, trunk, upper limb, lower limb.
 - **Works offline** after the first visit, and installs to the home screen.
 
@@ -40,7 +42,9 @@ Every push to `main` deploys again automatically.
 
 ## Install on a phone
 
-Open the deployed site, then:
+Open the deployed site and tap **Install app** in the header. If your browser
+has no install prompt (for example Safari on iPhone), the button shows these
+steps instead:
 
 - **Android (Chrome):** menu ⋮, then **Install app** or **Add to Home screen**.
 - **iPhone (Safari):** Share, then **Add to Home Screen**.

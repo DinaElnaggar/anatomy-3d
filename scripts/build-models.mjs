@@ -225,7 +225,10 @@ for (const layer of LAYERS) {
       const cnt = prim.getIndices()?.getCount() ?? 0;
       kinds[kind] = (kinds[kind] ?? 0) + cnt;
     }
-    const kind = Object.entries(kinds).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'other';
+    let kind = Object.entries(kinds).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'other';
+    // A muscle drawn with a long tendon (e.g. semitendinosus) is still a muscle.
+    const total = Object.values(kinds).reduce((a, b) => a + b, 0);
+    if (kind === 'tendon' && (kinds.muscle ?? 0) > total * 0.2) kind = 'muscle';
     kindCount[kind] = (kindCount[kind] ?? 0) + 1;
 
     let id = n.getName();

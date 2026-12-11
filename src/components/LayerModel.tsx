@@ -3,7 +3,7 @@ import type { ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
-import { sameRef, useStore } from '../store';
+import { highlighted, sameRef, useStore } from '../store';
 import { OPTIONAL_KINDS, type LayerId } from '../types';
 
 // Fast raycasting (tap / hover) on large meshes.
@@ -83,23 +83,28 @@ export function LayerModel({ layer, onObjects }: { layer: LayerId; onObjects: (l
   const region = useStore((s) => s.region);
   const showOptional = useStore((s) => s.showOptional);
   const selected = useStore((s) => s.selected);
+  const group = useStore((s) => s.group);
   const hovered = useStore((s) => s.hovered);
   const hideOthers = useStore((s) => s.hideOthers);
 
   useEffect(() => {
+    const active = highlighted({ selected, group });
+    const activePids = new Set(active.filter((r) => r.layer === layer).map((r) => r.pid));
+    const anyActive = active.length > 0;
+    const activeLayer = active[0]?.layer;
     for (const { mesh, pid, color, kind } of meshes) {
       const part = index?.parts[pid];
       const ref = { layer, pid };
-      const isSelected = sameRef(selected, ref);
+      const isSelected = activePids.has(pid);
       let visible = layerState.visible;
       if (region !== 'all' && part && part.region !== region) visible = false;
       if (!showOptional && OPTIONAL_KINDS.includes(kind)) visible = false;
-      if (selected && hideOthers && !isSelected) visible = false;
+      if (anyActive && hideOthers && !isSelected) visible = false;
       if (isSelected) visible = true;
 
       let mode: Mode = 'normal';
       if (isSelected) mode = 'selected';
-      else if (selected) mode = 'faded';
+      else if (anyActive) mode = 'faded';
       else if (sameRef(hovered, ref)) mode = 'hover';
 
       mesh.visible = visible;
@@ -107,11 +112,11 @@ export function LayerModel({ layer, onObjects }: { layer: LayerId; onObjects: (l
       // See-through layers and parts faded behind another layer's selection
       // are not tappable, so taps reach what is underneath.
       const pickable =
-        visible && (isSelected || (layerState.opacity >= 0.5 && (mode !== 'faded' || selected?.layer === layer)));
+        visible && (isSelected || (layerState.opacity >= 0.5 && (mode !== 'faded' || activeLayer === layer)));
       mesh.layers.set(pickable ? 0 : NO_PICK_LAYER);
       mesh.renderOrder = mode === 'selected' ? 2 : mesh.material.transparent ? 1 : 0;
     }
-  }, [meshes, index, layer, layerState, region, showOptional, selected, hovered, hideOthers]);
+  }, [meshes, index, layer, layerState, region, showOptional, selected, group, hovered, hideOthers]);
 
   const pidOf = (o: THREE.Object3D) => {
     let p: THREE.Object3D | null = o;

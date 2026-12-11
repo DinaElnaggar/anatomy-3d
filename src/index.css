@@ -91,6 +91,23 @@ a {
   margin-left: auto;
 }
 
+.install {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 0.85rem;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.install:hover {
+  background: #3b7af0;
+}
+
 .icon {
   width: 40px;
   height: 40px;
@@ -186,6 +203,39 @@ a {
 .tag.nerves {
   background: rgba(242, 201, 76, 0.2);
   color: #ffe08a;
+}
+
+.tag.group {
+  background: rgba(76, 141, 255, 0.2);
+  color: #a9c6ff;
+}
+
+.members {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.8rem;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.members button {
+  width: 100%;
+  text-align: left;
+  font-size: 0.88rem;
+}
+
+.member-of {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.info .article-title {
+  border-top: 1px solid var(--line);
+  padding-top: 0.6rem;
 }
 
 .dot {
@@ -492,6 +542,11 @@ a {
   margin-top: 0;
 }
 
+.modal-card ol {
+  padding-left: 1.2rem;
+  line-height: 1.8;
+}
+
 .modal-card h3 {
   margin-bottom: 0.3rem;
 }
@@ -522,6 +577,16 @@ a {
 /* ---------- phones ---------- */
 @media (max-width: 800px) {
   .brand span {
+    display: none;
+  }
+
+  .install {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .install-label {
     display: none;
   }
 

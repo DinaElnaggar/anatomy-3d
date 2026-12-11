@@ -15,7 +15,8 @@ export function About({ onClose }: { onClose: () => void }) {
           <li>Turn layers on and off, and make them see-through with the sliders.</li>
           <li>Tap a part to highlight it and read its description. Tap empty space to clear.</li>
           <li>“Show only this” hides everything else.</li>
-          <li>Install it on your phone: open the browser menu and choose “Add to Home Screen”.</li>
+          <li>Search a muscle group, such as “hip flexors” or “rotator cuff”, to highlight all its muscles at once.</li>
+          <li>Install it on your phone with the “Install app” button at the top.</li>
         </ul>
         <h3>Credits &amp; licence</h3>
         <ul className="credits">

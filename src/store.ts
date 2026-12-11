@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { groupRefs, type MuscleGroup } from './groups';
 import type { LayerId, LayerIndex, PartRef, RegionId } from './types';
 
 interface LayerState {
@@ -14,6 +15,8 @@ interface AppState {
   region: RegionId;
   showOptional: boolean;
   selected: PartRef | null;
+  /** A chosen muscle group: all its members are highlighted together. */
+  group: { def: MuscleGroup; refs: PartRef[] } | null;
   hovered: PartRef | null;
   hideOthers: boolean;
   /** Incremented to ask the viewer to frame the selection (or reset). */
@@ -25,6 +28,7 @@ interface AppState {
   setRegion: (r: RegionId) => void;
   setShowOptional: (v: boolean) => void;
   select: (ref: PartRef | null, focus?: boolean) => void;
+  selectGroup: (g: MuscleGroup) => void;
   setHovered: (ref: PartRef | null) => void;
   setHideOthers: (v: boolean) => void;
   resetView: () => void;
@@ -44,6 +48,7 @@ export const useStore = create<AppState>((set) => ({
   region: 'all',
   showOptional: false,
   selected: null,
+  group: null,
   hovered: null,
   hideOthers: false,
   focusTick: 0,
@@ -53,8 +58,9 @@ export const useStore = create<AppState>((set) => ({
     set((s) => {
       const visible = !s.layers[layer].visible;
       const selected = !visible && s.selected?.layer === layer ? null : s.selected;
+      const group = !visible && s.group?.def.layer === layer ? null : s.group;
       const loaded = s.loaded.includes(layer) ? s.loaded : [...s.loaded, layer];
-      return { layers: { ...s.layers, [layer]: { ...s.layers[layer], visible } }, selected, loaded };
+      return { layers: { ...s.layers, [layer]: { ...s.layers[layer], visible } }, selected, group, loaded };
     }),
   setOpacity: (layer, opacity) =>
     set((s) => ({ layers: { ...s.layers, [layer]: { ...s.layers[layer], opacity } } })),
@@ -62,7 +68,7 @@ export const useStore = create<AppState>((set) => ({
   setShowOptional: (showOptional) => set({ showOptional }),
   select: (ref, focus = true) =>
     set((s) => {
-      if (!ref) return { selected: null };
+      if (!ref) return { selected: null, group: null };
       const part = s.index[ref.layer]?.parts[ref.pid];
       // make sure the chosen part can actually be seen
       const layers = s.layers[ref.layer].visible
@@ -71,9 +77,29 @@ export const useStore = create<AppState>((set) => ({
       const region = part && s.region !== 'all' && s.region !== part.region ? 'all' : s.region;
       const showOptional = s.showOptional || (part ? ['fascia', 'bursa'].includes(part.kind) : false);
       const loaded = s.loaded.includes(ref.layer) ? s.loaded : [...s.loaded, ref.layer];
-      return { selected: ref, layers, region, showOptional, loaded, focusTick: focus ? s.focusTick + 1 : s.focusTick };
+      return { selected: ref, group: null, layers, region, showOptional, loaded, focusTick: focus ? s.focusTick + 1 : s.focusTick };
+    }),
+  selectGroup: (def) =>
+    set((s) => {
+      const layer = def.layer;
+      const layers = s.layers[layer].visible ? s.layers : { ...s.layers, [layer]: { ...s.layers[layer], visible: true } };
+      const loaded = s.loaded.includes(layer) ? s.loaded : [...s.loaded, layer];
+      return {
+        selected: null,
+        group: { def, refs: groupRefs(def, s.index) },
+        layers,
+        loaded,
+        region: 'all',
+        focusTick: s.focusTick + 1,
+      };
     }),
   setHovered: (hovered) => set({ hovered }),
   setHideOthers: (hideOthers) => set({ hideOthers }),
-  resetView: () => set((s) => ({ selected: null, resetTick: s.resetTick + 1 })),
+  resetView: () => set((s) => ({ selected: null, group: null, resetTick: s.resetTick + 1 })),
 }));
+
+/** Parts currently highlighted: the selected part, or every member of the chosen group. */
+export function highlighted(s: Pick<AppState, 'selected' | 'group'>): PartRef[] {
+  if (s.selected) return [s.selected];
+  return s.group?.refs ?? [];
+}

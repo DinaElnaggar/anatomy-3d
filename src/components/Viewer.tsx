@@ -2,7 +2,7 @@ import { CameraControls, useProgress } from '@react-three/drei';
 import { Canvas, useThree } from '@react-three/fiber';
 import { Suspense, useCallback, useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { useStore } from '../store';
+import { highlighted, useStore } from '../store';
 import { LAYERS, type LayerId } from '../types';
 import { LayerModel, NO_PICK_LAYER } from './LayerModel';
 
@@ -23,6 +23,18 @@ function CameraRig({ objects }: { objects: React.RefObject<ObjectsByLayer> }) {
   const ref = useRef<CameraControls>(null);
   const camera = useThree((s) => s.camera);
   const focusTick = useStore((s) => s.focusTick);
+  const size = useThree((s) => s.size);
+  const infoOpen = useStore((s) => !!s.selected || !!s.group);
+  // On phones the info panel is a bottom sheet over the lower ~55% of the
+  // screen: shift the rendered image up so the model stays in view.
+  const sheet = size.width <= 800 && infoOpen;
+
+  useEffect(() => {
+    const cam = camera as THREE.PerspectiveCamera;
+    if (sheet) cam.setViewOffset(size.width, size.height, 0, size.height * 0.27, size.width, size.height);
+    else cam.clearViewOffset();
+    cam.updateProjectionMatrix();
+  }, [camera, sheet, size]);
   const resetTick = useStore((s) => s.resetTick);
 
   useEffect(() => {
@@ -40,17 +52,19 @@ function CameraRig({ objects }: { objects: React.RefObject<ObjectsByLayer> }) {
     let tries = 0;
     // the layer may still be loading: retry until its meshes exist
     const attempt = () => {
-      const sel = useStore.getState().selected;
-      const list = sel && objects.current?.[sel.layer]?.get(sel.pid);
-      if (!sel) return;
-      if (!list) {
+      const refs = highlighted(useStore.getState());
+      if (!refs.length) return;
+      const lists = refs.map((r) => objects.current?.[r.layer]?.get(r.pid));
+      if (lists.some((l) => !l)) {
         if (tries++ < 100) setTimeout(attempt, 150);
         return;
       }
       const box = new THREE.Box3();
-      for (const o of list) box.expandByObject(o);
-      const size = box.getSize(new THREE.Vector3()).length();
-      const pad = Math.max(0.03, size * 0.25);
+      for (const list of lists) for (const o of list!) box.expandByObject(o);
+      const boxSize = box.getSize(new THREE.Vector3()).length();
+      const sheetOpen = window.innerWidth <= 800;
+      // with the bottom sheet only the top ~45% of the screen is visible
+      const pad = Math.max(0.03, boxSize * (sheetOpen ? 0.7 : 0.25));
       ref.current?.fitToBox(box, true, { paddingTop: pad, paddingBottom: pad, paddingLeft: pad, paddingRight: pad });
     };
     attempt();

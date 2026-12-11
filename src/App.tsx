@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { About } from './components/About';
 import { Controls } from './components/Controls';
 import { InfoPanel } from './components/InfoPanel';
+import { InstallButton } from './components/InstallButton';
 import { Search } from './components/Search';
 import { Viewer } from './components/Viewer';
 import { useStore } from './store';
@@ -53,6 +54,7 @@ export default function App() {
         </div>
         <Search />
         <div className="top-actions">
+          <InstallButton />
           <button className="icon" onClick={resetView} title="Reset view" aria-label="Reset view">
             ⟲
           </button>

@@ -141,4 +141,17 @@ for (const layer of ['skeleton', 'muscles', 'nerves']) {
   writeFileSync(file, JSON.stringify(data));
   console.log(`[${layer}] ${lm}/${data.parts.length} parts have a description`);
 }
+// Articles used by the muscle groups in src/groups.ts (no single part has them).
+const EXTRA = ['Iliopsoas muscle', 'Deep gluteal muscles', 'Rotator cuff muscle', 'Biceps brachii muscle', 'Deltoid muscle'];
+for (const name of EXTRA) {
+  const f = files.get(norm(name));
+  if (!f) {
+    console.warn(`missing extra description: ${name}`);
+    continue;
+  }
+  const s = slug(f.slice(0, -4));
+  if (written.has(s)) continue;
+  writeFileSync(join(OUT, `${s}.json`), JSON.stringify(parse(readFileSync(join(SRC, f), 'utf8'))));
+  written.add(s);
+}
 console.log(`total ${matched}/${total}, ${written.size} description files`);
