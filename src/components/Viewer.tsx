@@ -1,5 +1,5 @@
 import { CameraControls, useProgress } from '@react-three/drei';
-import { Canvas, useThree } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Suspense, useCallback, useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { highlighted, useStore } from '../store';
@@ -23,18 +23,25 @@ function CameraRig({ objects }: { objects: React.RefObject<ObjectsByLayer> }) {
   const ref = useRef<CameraControls>(null);
   const camera = useThree((s) => s.camera);
   const focusTick = useStore((s) => s.focusTick);
-  const size = useThree((s) => s.size);
-  const infoOpen = useStore((s) => !!s.selected || !!s.group);
-  // On phones the info panel is a bottom sheet over the lower ~55% of the
-  // screen: shift the rendered image up so the model stays in view.
-  const sheet = size.width <= 800 && infoOpen;
 
-  useEffect(() => {
-    const cam = camera as THREE.PerspectiveCamera;
-    if (sheet) cam.setViewOffset(size.width, size.height, 0, size.height * 0.27, size.width, size.height);
-    else cam.clearViewOffset();
+  // On phones the info panel is a bottom sheet. Shift the rendered image up
+  // by half the sheet height so the model stays centred in the visible part,
+  // easing the change as the sheet is swiped up or down.
+  const offset = useRef(0);
+  const applied = useRef('');
+  useFrame((state) => {
+    const target = useStore.getState().sheetHeight / 2;
+    const diff = target - offset.current;
+    offset.current = Math.abs(diff) < 0.5 ? target : offset.current + diff * 0.2;
+    const { width, height } = state.size;
+    const key = `${offset.current.toFixed(1)}|${width}|${height}`;
+    if (key === applied.current) return;
+    applied.current = key;
+    const cam = state.camera as THREE.PerspectiveCamera;
+    if (offset.current < 0.5) cam.clearViewOffset();
+    else cam.setViewOffset(width, height, 0, offset.current, width, height);
     cam.updateProjectionMatrix();
-  }, [camera, sheet, size]);
+  });
   const resetTick = useStore((s) => s.resetTick);
 
   useEffect(() => {
@@ -62,9 +69,12 @@ function CameraRig({ objects }: { objects: React.RefObject<ObjectsByLayer> }) {
       const box = new THREE.Box3();
       for (const list of lists) for (const o of list!) box.expandByObject(o);
       const boxSize = box.getSize(new THREE.Vector3()).length();
-      const sheetOpen = window.innerWidth <= 800;
-      // with the bottom sheet only the top ~45% of the screen is visible
-      const pad = Math.max(0.03, boxSize * (sheetOpen ? 0.7 : 0.25));
+      // on phones only the part above the info sheet is visible: add padding
+      // so the selection fits in that smaller area
+      const h = window.innerHeight;
+      const sheetH = window.innerWidth <= 800 ? useStore.getState().sheetHeight || h * 0.58 : 0;
+      const visible = Math.max(0.25, (h - sheetH) / h);
+      const pad = Math.max(0.03, boxSize * (0.25 + (1 / visible - 1) * 0.35));
       ref.current?.fitToBox(box, true, { paddingTop: pad, paddingBottom: pad, paddingLeft: pad, paddingRight: pad });
     };
     attempt();

@@ -19,6 +19,8 @@ interface AppState {
   group: { def: MuscleGroup; refs: PartRef[] } | null;
   hovered: PartRef | null;
   hideOthers: boolean;
+  /** Pixels at the bottom of the screen covered by the phone info sheet (0 on desktop). */
+  sheetHeight: number;
   /** Incremented to ask the viewer to frame the selection (or reset). */
   focusTick: number;
   resetTick: number;
@@ -31,6 +33,7 @@ interface AppState {
   selectGroup: (g: MuscleGroup) => void;
   setHovered: (ref: PartRef | null) => void;
   setHideOthers: (v: boolean) => void;
+  setSheetHeight: (h: number) => void;
   resetView: () => void;
 }
 
@@ -51,6 +54,7 @@ export const useStore = create<AppState>((set) => ({
   group: null,
   hovered: null,
   hideOthers: false,
+  sheetHeight: 0,
   focusTick: 0,
   resetTick: 0,
   setIndex: (layer, idx) => set((s) => ({ index: { ...s.index, [layer]: idx } })),
@@ -95,6 +99,7 @@ export const useStore = create<AppState>((set) => ({
     }),
   setHovered: (hovered) => set({ hovered }),
   setHideOthers: (hideOthers) => set({ hideOthers }),
+  setSheetHeight: (sheetHeight) => set({ sheetHeight }),
   resetView: () => set((s) => ({ selected: null, group: null, resetTick: s.resetTick + 1 })),
 }));
 

@@ -49,7 +49,15 @@ function parse(text) {
   let title = null;
   let para = [];
   const flush = () => {
-    const p = para.join(' ').replace(/\s+/g, ' ').replace(/:\s*\d+(–\d+)?\s*$/, '').trim();
+    const p = para
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .replace(/:\s*\d+(–\d+)?\s*$/, '')
+      // leftovers of removed pronunciation guides: "(, pl. x)" "( )"
+      .replace(/\(\s*[,;]\s*/g, '(')
+      .replace(/\(\s*\)\s*/g, '')
+      .replace(/\s+([,.;:)])/g, '$1')
+      .trim();
     if (p) sections[sections.length - 1].paras.push(p);
     para = [];
   };

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { GROUPS } from '../groups';
 import { useStore } from '../store';
 import { LAYERS, REGIONS, displayName, type Description } from '../types';
@@ -35,9 +35,69 @@ export function InfoPanel() {
     };
   }, [descSlug]);
 
-  useEffect(() => setExpanded(true), [selected?.layer, selected?.pid, group?.def.id]);
+  // Phone bottom sheet: swipe the header down to shrink the sheet to a small
+  // bar (the selection and camera stay as they are), swipe up or tap to open.
+  const asideRef = useRef<HTMLElement>(null);
+  const drag = useRef<{ y: number; dy: number; id: number } | null>(null);
+  const setSheetHeight = useStore((s) => s.setSheetHeight);
+  const open = !!part || !!group;
 
-  if (!part && !group) return null;
+  useEffect(() => {
+    const el = asideRef.current;
+    if (!open || !el) {
+      setSheetHeight(0);
+      return;
+    }
+    const update = () => {
+      const h = window.innerWidth <= 800 ? el.getBoundingClientRect().height : 0;
+      setSheetHeight(h);
+      document.documentElement.style.setProperty('--sheet-h', `${h}px`);
+    };
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    window.addEventListener('resize', update);
+    update();
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', update);
+      setSheetHeight(0);
+    };
+  }, [open, setSheetHeight]);
+
+  const onDown = (e: ReactPointerEvent) => {
+    if (window.innerWidth > 800) return;
+    // let the close button work normally
+    if ((e.target as HTMLElement).closest('button:not(.grab)')) return;
+    drag.current = { y: e.clientY, dy: 0, id: e.pointerId };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+  const onMove = (e: ReactPointerEvent) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    d.dy = e.clientY - d.y;
+    const el = asideRef.current;
+    // follow the finger: down when open, a little up when shrunk
+    const dy = expanded ? Math.max(0, d.dy) : Math.min(0, Math.max(-40, d.dy));
+    if (el) {
+      el.style.transition = 'none';
+      el.style.transform = `translateY(${dy}px)`;
+    }
+  };
+  const onUp = (e: ReactPointerEvent) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    drag.current = null;
+    const el = asideRef.current;
+    if (el) {
+      el.style.transition = '';
+      el.style.transform = '';
+    }
+    if (Math.abs(d.dy) < 8) setExpanded(!expanded); // a tap
+    else if (d.dy > 50) setExpanded(false);
+    else if (d.dy < -30) setExpanded(true);
+  };
+
+  if (!open) return null;
   const layerId = part ? selected!.layer : group!.def.layer;
   const layer = LAYERS.find((l) => l.id === layerId)!;
   const region = part ? REGIONS.find((r) => r.id === part.region)?.label : undefined;
@@ -52,9 +112,17 @@ export function InfoPanel() {
   const partGroups = part ? GROUPS.filter((g) => g.layer === layerId && g.members.includes(part.name)) : [];
 
   return (
-    <aside className={expanded ? 'info' : 'info collapsed'}>
-      <header>
-        <button className="grab" onClick={() => setExpanded(!expanded)} aria-label={expanded ? 'Collapse' : 'Expand'}>
+    <aside ref={asideRef} className={expanded ? 'info' : 'info collapsed'}>
+      <header onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+        <button
+          className="grab"
+          onClick={(e) => {
+            // on phones the header's swipe/tap handler already toggles
+            if (window.innerWidth > 800 || e.detail === 0) setExpanded(!expanded);
+          }}
+          aria-label={expanded ? 'Hide explanation' : 'Show explanation'}
+          aria-expanded={expanded}
+        >
           <span />
         </button>
         <div className="title">
@@ -65,7 +133,14 @@ export function InfoPanel() {
             {region && <span className="tag">{region}</span>}
           </div>
         </div>
-        <button className="icon" onClick={() => select(null)} aria-label="Close">
+        <button
+          className="icon"
+          onClick={() => {
+            select(null);
+            setExpanded(true);
+          }}
+          aria-label="Close"
+        >
           ✕
         </button>
       </header>
