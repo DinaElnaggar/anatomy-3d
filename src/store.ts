@@ -48,7 +48,6 @@ export const useStore = create<AppState>((set) => ({
     muscles: { visible: false, opacity: 1 },
     nerves: { visible: false, opacity: 1 },
     joints: { visible: false, opacity: 1 },
-    organs: { visible: false, opacity: 1 },
   },
   loaded: ['skeleton'],
   region: 'all',

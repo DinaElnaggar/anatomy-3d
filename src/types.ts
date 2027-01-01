@@ -1,4 +1,4 @@
-export type LayerId = 'skeleton' | 'joints' | 'muscles' | 'nerves' | 'organs';
+export type LayerId = 'skeleton' | 'joints' | 'muscles' | 'nerves';
 export type RegionId = 'all' | 'head-neck' | 'trunk' | 'upper-limb' | 'lower-limb';
 
 export interface Part {
@@ -34,7 +34,6 @@ export const LAYERS: { id: LayerId; label: string; color: string }[] = [
   { id: 'joints', label: 'Joints', color: '#a8cbd6' },
   { id: 'muscles', label: 'Muscles', color: '#c0392b' },
   { id: 'nerves', label: 'Nerves', color: '#f2c94c' },
-  { id: 'organs', label: 'Organs', color: '#d98880' },
 ];
 
 export const REGIONS: { id: RegionId; label: string }[] = [
@@ -46,7 +45,7 @@ export const REGIONS: { id: RegionId; label: string }[] = [
 ];
 
 /** Kinds hidden by default because they cover what is underneath. */
-export const OPTIONAL_KINDS = ['fascia', 'bursa', 'capsule', 'membrane'];
+export const OPTIONAL_KINDS = ['fascia', 'bursa', 'capsule'];
 
 export function displayName(p: Part): string {
   return p.side ? `${p.name} (${p.side})` : p.name;

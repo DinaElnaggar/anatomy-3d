@@ -10,7 +10,7 @@ export interface Series {
 /** CT numbers mean the same on every scanner, so tissues can be picked by value. */
 const CT_LOOKS = [
   { label: 'Bones', map: 'ct_bones', min: 180, max: 1000 },
-  { label: 'Muscles & organs', map: 'ct_soft_tissue', min: -100, max: 350 },
+  { label: 'Soft tissue', map: 'ct_soft_tissue', min: -100, max: 350 },
   { label: 'Skin', map: 'ct_surface', min: -600, max: 300 },
 ];
 const GREY = { label: 'Grey', map: 'gray', min: NaN, max: NaN };

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { findMentions } from '../src/report.ts';
 
 const index = Object.fromEntries(
-  ['skeleton', 'joints', 'muscles', 'nerves', 'organs'].map((l) => [
+  ['skeleton', 'joints', 'muscles', 'nerves'].map((l) => [
     l,
     JSON.parse(readFileSync(new URL(`../public/data/${l}.json`, import.meta.url), 'utf8')),
   ]),
@@ -30,12 +30,6 @@ test('the labrum depends on the joint', () => {
 });
 test('a deltoid ligament is not the deltoid muscle', () => {
   assert.deepEqual(labels('Ankle: deltoid ligament intact.'), ['Deltoid ligament of ankle']);
-});
-test('organs', () => {
-  assert.deepEqual(labels('The liver, gall bladder, spleen and urinary bladder are normal. Left renal cyst.'), [
-    'Gallbladder', 'Kidney (left)', 'Liver', 'Spleen', 'Urinary bladder',
-  ]);
-  assert.deepEqual(labels('Nodule in the right upper lobe. Left lung is clear.'), ['Left lung', 'Superior lobe of right lung']);
 });
 test('T1 and T2 image types are not vertebrae', () => {
   assert.deepEqual(labels('Sagittal T1 and T2 weighted images. T2 hyperintense focus.'), []);
