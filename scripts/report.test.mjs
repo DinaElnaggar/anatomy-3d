@@ -4,15 +4,38 @@ import { test } from 'node:test';
 import { findMentions } from '../src/report.ts';
 
 const index = Object.fromEntries(
-  ['skeleton', 'muscles', 'nerves'].map((l) => [
+  ['skeleton', 'joints', 'muscles', 'nerves', 'organs'].map((l) => [
     l,
     JSON.parse(readFileSync(new URL(`../public/data/${l}.json`, import.meta.url), 'utf8')),
   ]),
 );
 const labels = (text) => findMentions(text, index).map((m) => m.label).sort();
 
-test('vertebra pairs name both levels', () => {
-  assert.deepEqual(labels('Disc bulge at L4/5 and L5-S1.'), ['Vertebra L4', 'Vertebra L5']);
+test('spine levels: a disc finding names the disc, others name the bones too', () => {
+  assert.deepEqual(labels('Disc bulge at L4/5 and L5-S1.'), ['Intervertebral disc L4-L5', 'Intervertebral disc L5-S1']);
+  assert.deepEqual(labels('Degenerative change at C5-C6.'), ['Intervertebral disc C5-C6', 'Vertebra C5', 'Vertebra C6']);
+  assert.deepEqual(labels('Normal height of L1-L4.'), ['Vertebra L1', 'Vertebra L4']);
+});
+test('knee ligaments and menisci, by everyday names', () => {
+  assert.deepEqual(labels('MRI LEFT KNEE. Complete ACL tear. Tear of the medial meniscus. MCL and PCL intact.'), [
+    'Anterior cruciate ligament (left)',
+    'Medial collateral ligament (left)',
+    'Medial meniscus (left)',
+    'Posterior cruciate ligament (left)',
+  ]);
+});
+test('the labrum depends on the joint', () => {
+  assert.deepEqual(labels('Right hip: labral tear. Prominent AIIS.'), ['Acetabular labrum (right)', 'Hip bone (right)']);
+  assert.deepEqual(labels('Left shoulder: labral tear.'), ['Glenoid labrum (left)']);
+});
+test('a deltoid ligament is not the deltoid muscle', () => {
+  assert.deepEqual(labels('Ankle: deltoid ligament intact.'), ['Deltoid ligament of ankle']);
+});
+test('organs', () => {
+  assert.deepEqual(labels('The liver, gall bladder, spleen and urinary bladder are normal. Left renal cyst.'), [
+    'Gallbladder', 'Kidney (left)', 'Liver', 'Spleen', 'Urinary bladder',
+  ]);
+  assert.deepEqual(labels('Nodule in the right upper lobe. Left lung is clear.'), ['Left lung', 'Superior lobe of right lung']);
 });
 test('T1 and T2 image types are not vertebrae', () => {
   assert.deepEqual(labels('Sagittal T1 and T2 weighted images. T2 hyperintense focus.'), []);

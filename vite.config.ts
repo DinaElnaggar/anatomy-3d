@@ -11,7 +11,7 @@ export default defineConfig({
       manifest: {
         name: 'Anatomy 3D',
         short_name: 'Anatomy 3D',
-        description: 'Interactive 3D atlas of the human skeleton, muscles and nerves.',
+        description: 'Interactive 3D atlas of the human skeleton, joints, muscles, nerves and organs.',
         theme_color: '#14171c',
         background_color: '#14171c',
         display: 'standalone',

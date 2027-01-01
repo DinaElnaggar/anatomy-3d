@@ -3,19 +3,20 @@
 An interactive 3D atlas of the human body, built for the web and installable on
 phones as an app (PWA).
 
-- **Three layers:** skeleton, muscles and nervous system. Turn each on or off and
-  make it see-through.
+- **Five layers:** skeleton, joints (discs, menisci, ligaments), muscles, nervous
+  system and organs. Turn each on or off and make it see-through. The body is a
+  standard adult male.
 - **Rotate, zoom, pan:** drag, pinch or scroll, two-finger drag or right-drag.
 - **Tap any structure** to highlight it and read about it: structure, nerve
   supply, blood supply, function and clinical notes. "Show only this" hides
   everything else.
-- **Search** across about 1,500 named structures, plus **muscle groups** such
+- **Search** across about 2,000 named structures, plus **muscle groups** such
   as hip flexors, quadriceps, hamstrings and rotator cuff. Choosing a group
   highlights all its muscles together (see `src/groups.ts` to add more).
 - **My scans:** open your own CT or MRI (DICOM folder, CD or .zip, or NIfTI) as
   a 3D view you can turn, cut into and save as a video. X-rays and photos are
   shown flat, because one image has no depth. Add or paste a report and the
-  bones, muscles and nerves it names light up on the body. Files are read on
+  bones, joints, muscles, nerves and organs it names light up on the body. Files are read on
   the device and never uploaded.
 - **Region filter:** head & neck, trunk, upper limb, lower limb.
 - **Works offline** after the first visit, and installs to the home screen.
@@ -93,7 +94,8 @@ matches each part to its description and splits it into sections.
 - Z-Anatomy also includes these adapted models: "Brainder" and "White matter"
   (University of Washington); "Cranial Nerves and Foramina" (University of
   Dundee, CAHID, CC BY 4.0); "Anatomy of the Inner Ear" (University of Dundee
-  School of Medicine, **CC BY-NC-SA 4.0**, non-commercial).
+  School of Medicine, **CC BY-NC-SA 4.0**, non-commercial); "Kidney"
+  (lissiecowley, **CC BY-NC 4.0**, non-commercial).
 - **Descriptions:** adapted from [Wikipedia](https://en.wikipedia.org)
   (CC BY-SA 4.0), as collected by Z-Anatomy.
 

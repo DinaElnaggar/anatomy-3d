@@ -65,7 +65,7 @@ export function Search() {
       <input
         ref={inputRef}
         type="search"
-        placeholder="Search bones, muscles, nerves…"
+        placeholder="Search the body…"
         value={q}
         onChange={(e) => {
           setQ(e.target.value);

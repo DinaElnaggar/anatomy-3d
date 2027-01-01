@@ -23,5 +23,7 @@ sections removed).
     CC-BY-NC-SA 4.0. **Non-commercial:** if this app is ever used
     commercially, remove the inner-ear parts (cochlea, vestibule, semicircular
     canals) from the nerves layer first.
+  - "Kidney", lissiecowley, CC-BY-NC 4.0. **Non-commercial:** remove the
+    kidneys from the organs layer before any commercial use.
 - Descriptions: Wikipedia contributors, CC BY-SA 4.0, collected by Z-Anatomy.
   Each description links to its source article in the app.

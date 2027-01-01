@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { groupRefs, type MuscleGroup } from './groups';
-import type { LayerId, LayerIndex, PartRef, RegionId } from './types';
+import { OPTIONAL_KINDS, type LayerId, type LayerIndex, type PartRef, type RegionId } from './types';
 
 interface LayerState {
   visible: boolean;
@@ -47,6 +47,8 @@ export const useStore = create<AppState>((set) => ({
     skeleton: { visible: true, opacity: 1 },
     muscles: { visible: false, opacity: 1 },
     nerves: { visible: false, opacity: 1 },
+    joints: { visible: false, opacity: 1 },
+    organs: { visible: false, opacity: 1 },
   },
   loaded: ['skeleton'],
   region: 'all',
@@ -80,7 +82,7 @@ export const useStore = create<AppState>((set) => ({
         ? s.layers
         : { ...s.layers, [ref.layer]: { ...s.layers[ref.layer], visible: true } };
       const region = part && s.region !== 'all' && s.region !== part.region ? 'all' : s.region;
-      const showOptional = s.showOptional || (part ? ['fascia', 'bursa'].includes(part.kind) : false);
+      const showOptional = s.showOptional || (part ? OPTIONAL_KINDS.includes(part.kind) : false);
       const loaded = s.loaded.includes(ref.layer) ? s.loaded : [...s.loaded, ref.layer];
       return { selected: ref, group: null, layers, region, showOptional, loaded, focusTick: focus ? s.focusTick + 1 : s.focusTick };
     }),
