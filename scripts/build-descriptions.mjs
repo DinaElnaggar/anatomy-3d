@@ -105,7 +105,7 @@ function parse(text) {
 let total = 0;
 let matched = 0;
 const written = new Set();
-for (const layer of ['skeleton', 'muscles', 'nerves', 'joints', 'organs']) {
+for (const layer of ['skeleton', 'muscles', 'nerves', 'joints']) {
   const file = join(ROOT, 'public/data', `${layer}.json`);
   const data = JSON.parse(readFileSync(file, 'utf8'));
   let lm = 0;

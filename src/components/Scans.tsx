@@ -110,7 +110,7 @@ export default function Scans({ hidden, onHide }: { hidden: boolean; onHide: () 
                 true 3D model.
               </li>
               <li>
-                <b>Report:</b> add the PDF or paste the text. The bones, joints, muscles, nerves and organs it names are
+                <b>Report:</b> add the PDF or paste the text. The bones, joints, muscles and nerves it names are
                 shown on the 3D body.
               </li>
             </ul>
@@ -163,8 +163,7 @@ export default function Scans({ hidden, onHide }: { hidden: boolean; onHide: () 
           )}
           <p className="muted">
             The app finds names in the report, on a standard body. It does not read your scans, find disease or replace
-            your doctor. The 3D body is a standard adult male: it has no uterus, ovaries or breasts, and no blood vessels
-            or lymph nodes yet.
+            your doctor. Organs, blood vessels and lymph nodes are not in the 3D body.
           </p>
         </div>
       </div>

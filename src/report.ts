@@ -62,38 +62,6 @@ const ALIASES: Alias[] = [
   { re: /\bachilles(?: tendon)?\b/g, parts: ['Calcaneal tendon'] },
   { re: /\bplantar fascia\b/g, parts: ['Plantar aponeurosis'] },
   { re: /\b(iliotibial band|itb)\b/g, parts: ['Iliotibial tract'] },
-  // organs
-  { re: /\b(heart|cardiac)\b/g, parts: /^(Left|Right) (atrium|ventricle)$/, label: 'Heart' },
-  { re: /\b(aortic valve)\b/g, parts: /coronary leaflet$/, label: 'Aortic valve' },
-  { re: /\b(tricuspid valve)\b/g, parts: /leaflet of right atrioventricular valve$/, label: 'Tricuspid valve' },
-  { re: /\b(pulmonary valve)\b/g, parts: /leaflet of pulmonary valve$/, label: 'Pulmonary valve' },
-  { re: /\blungs?\b/g, parts: /lobe of (right|left) lung$/, label: 'Lungs' },
-  { re: /\bright lung\b/g, parts: /lobe of right lung$/, label: 'Right lung' },
-  { re: /\bleft lung\b/g, parts: /lobe of left lung$/, label: 'Left lung' },
-  { re: /\bright upper lobe\b/g, parts: ['Superior lobe of right lung'] },
-  { re: /\b(?:right )?middle lobe\b/g, parts: ['Middle lobe of right lung'] },
-  { re: /\bright lower lobe\b/g, parts: ['Inferior lobe of right lung'] },
-  { re: /\bleft upper lobe\b/g, parts: ['Superior lobe of left lung'] },
-  { re: /\bleft lower lobe\b/g, parts: ['Inferior lobe of left lung'] },
-  { re: /\bpleural\b/g, parts: ['Pleura'] },
-  { re: /\bhepatic\b/g, parts: ['Liver'] },
-  { re: /\bgall ?bladder\b/g, parts: ['Gallbladder'] },
-  { re: /\b(common bile duct|cbd)\b/g, parts: ['Bile duct'] },
-  { re: /\bpancreatic\b/g, parts: ['Pancreas'] },
-  { re: /\bsplenic\b/g, parts: ['Spleen'] },
-  { re: /\brenal\b/g, parts: ['Kidney'] },
-  { re: /\badrenals?(?: glands?)?\b/g, parts: ['Suprarenal gland'] },
-  { re: /\bbladder\b/g, parts: ['Urinary bladder'] },
-  { re: /\bprostatic\b/g, parts: ['Prostate'] },
-  { re: /\bseminal vesicles?\b/g, parts: ['Seminal gland'] },
-  { re: /\b(testes|testicles?|testicular)\b/g, parts: ['Testis'] },
-  { re: /\bthyroid\b/g, parts: ['Thyroid gland'] },
-  { re: /\b(pituitary(?: gland)?|hypophysis)\b/g, parts: ['Adenohypophysis', 'Neurohypophysis'], label: 'Pituitary gland' },
-  { re: /\bthymus\b/g, parts: /lobe of thymus$/, label: 'Thymus' },
-  { re: /\bgastric\b/g, parts: ['Stomach'] },
-  { re: /\bappendix\b/g, parts: ['Vermiform appendix'] },
-  { re: /\bcolon\b/g, parts: /^(Ascending|Transverse|Descending|Sigmoid) colon$/, label: 'Colon' },
-  { re: /\boesophageal\b/g, parts: ['Oesophagus'] },
 ];
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -114,8 +82,7 @@ const DISC_WORDS = /\b(disc|disk|bulg|protru|hernia|extru|nucleus|annul)/;
 function normalise(sentence: string): string {
   const s = sentence
     .toLowerCase()
-    .replace(/\bperone(al|us)\b/g, (_, end) => (end === 'al' ? 'fibular' : 'fibularis'))
-    .replace(/\besophag/g, 'oesophag');
+    .replace(/\bperone(al|us)\b/g, (_, end) => (end === 'al' ? 'fibular' : 'fibularis'));
   const aboutDisc = DISC_WORDS.test(s);
   return s.replace(/\b([ctls])(\d{1,2})\s*[-–/]\s*([ctls]?)(\d{1,2})\b/g, (_, l1, n1, l2, n2) => {
     // "L5/1" means L5-S1

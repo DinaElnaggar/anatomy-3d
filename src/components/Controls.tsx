@@ -43,7 +43,7 @@ export function Controls({ onClose }: { onClose?: () => void }) {
       ))}
       <label className="check">
         <input type="checkbox" checked={showOptional} onChange={(e) => setShowOptional(e.target.checked)} />
-        Show coverings (fasciae, bursae, joint capsules, pleura)
+        Show coverings (fasciae, bursae, joint capsules)
       </label>
 
       <h3>Region</h3>

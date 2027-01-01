@@ -15,7 +15,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NodeIO, PropertyType, getBounds } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { dedup, flatten, meshopt, mergeDocuments, prune, simplify, transformMesh, unpartition, weld } from '@gltf-transform/functions';
+import { dedup, flatten, meshopt, prune, simplify, transformMesh, weld } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 
 const require = createRequire(import.meta.url);
@@ -36,17 +36,6 @@ const LAYERS = [
   { id: 'nerves', fbx: 'NervousSystem100', ratio: 0.3 },
   // triradiate cartilage exists only in children
   { id: 'joints', fbx: 'Joints100', ratio: 0.5, skip: /^Triradiate cartilage/ },
-  {
-    id: 'organs',
-    fbx: 'VisceralSystem100',
-    ratio: 0.25,
-    // the liver segments fill the same space as the whole liver
-    skip: /segment of liver|vein of/,
-    extra: [
-      { fbx: 'LymphoidOrgans100', only: /thymus|^Spleen|tonsil/ },
-      { fbx: 'CardioVascular41', only: /atrium|ventricle|leaflet/ },
-    ],
-  },
 ].filter((l) => process.argv.length < 4 || process.argv.includes(l.id, 3));
 
 // ---- part filtering --------------------------------------------------------
@@ -84,37 +73,7 @@ const KIND_COLORS = {
   mucosa: [0.92, 0.6, 0.62],
   capsule: [0.8, 0.84, 0.86],
   fat: [0.95, 0.84, 0.5],
-  membrane: [0.9, 0.82, 0.68],
-  lung: [0.88, 0.62, 0.62],
-  airway: [0.74, 0.84, 0.88],
-  heart: [0.74, 0.22, 0.22],
-  'heart valve': [0.93, 0.88, 0.8],
-  liver: [0.52, 0.22, 0.17],
-  gallbladder: [0.38, 0.58, 0.3],
-  spleen: [0.48, 0.2, 0.28],
-  kidney: [0.62, 0.26, 0.22],
-  urinary: [0.9, 0.78, 0.5],
-  digestive: [0.87, 0.62, 0.55],
-  genital: [0.84, 0.64, 0.6],
-  meninges: [0.8, 0.78, 0.72],
 };
-
-/** First match wins. Anything else in the organs layer is a gland. */
-const ORGAN_KINDS = [
-  ['heart valve', /leaflet/],
-  ['heart', /atrium|ventricle/],
-  ['membrane', /pleura|omentum|mesocolon|meso-appendix/],
-  ['airway', /bronch|trachea|epiglottis/],
-  ['lung', /lobe of (right|left) lung/],
-  ['liver', /^liver/],
-  ['gallbladder', /gallbladder|bile duct/],
-  ['spleen', /spleen/],
-  ['kidney', /^kidney/],
-  ['urinary', /ureter|urethra|urinary|renal pelvis/],
-  ['genital', /testis|epididymis|penis|ductus deferens|ejaculatory/],
-  ['mucosa', /mucosa|gingiva|palate|tongue|tonsil/],
-  ['digestive', /pharynx|oesophagus|stomach|duodenum|jejunum|colon|appendix|taenia/],
-];
 
 function kindFor(layer, matName, partName) {
   const m = (matName || '').toLowerCase();
@@ -139,7 +98,6 @@ function kindFor(layer, matName, partName) {
     if (m.startsWith('cartilage')) return 'cartilage';
     return m.startsWith('fat') ? 'fat' : 'ligament';
   }
-  if (layer === 'organs') return ORGAN_KINDS.find(([, re]) => re.test(p))?.[0] ?? 'gland';
   // nervous system
   if (m.startsWith('nerve') || m === 'bone-4') return 'nerve';
   if (m.startsWith('white matter')) return 'white matter';
@@ -165,9 +123,7 @@ const REGION_RULES = [
   ['trunk', /thora|thorax|chest|abdom|pelvi|perine|back|spin|vertebra|sacr|coccy|lumbar|rib|costa|stern|diaphragm|intercostal|trapezius|latissimus|rhomboid|serratus|erector|iliocostalis|longissimus|multifidus|rotatores|semispinalis|oblique|rectus abdominis|transversus|pyramidalis|cremaster|quadratus lumborum|levator ani|coccygeus|sphincter|linea alba|inguinal|sympathetic|splanchnic|celiac|pectoralis|subclavius|xiphoid|manubrium|cauda equina|conus|filum|spinal cord|spinal dura/],
 ];
 
-function regionFor(layer, base, chain, center, bodyBox) {
-  // organs: everything above the collar bones is neck or head
-  if (layer === 'organs') return center[1] > 1.43 ? 'head-neck' : 'trunk';
+function regionFor(base, chain, center, bodyBox) {
   // nearest anatomical group first (most reliable), then the part's own name
   const texts = [...chain.map((c) => c.toLowerCase()), base.toLowerCase()];
   if (REGION_RULES[0][1].test(base.toLowerCase())) return REGION_RULES[0][0];
@@ -210,14 +166,6 @@ function readFbx(fbx) {
 for (const layer of LAYERS) {
   const doc = await readFbx(layer.fbx);
   const root = doc.getRoot();
-  for (const { fbx, only } of layer.extra ?? []) {
-    const other = await readFbx(fbx);
-    for (const n of other.getRoot().listNodes()) if (n.getMesh() && !only.test(n.getName())) n.setMesh(null);
-    mergeDocuments(doc, other);
-    const [scene, added] = root.listScenes();
-    for (const n of added.listChildren()) scene.addChild(n);
-    added.dispose();
-  }
 
   // parent chain for every node (before flattening)
   const parent = new Map();
@@ -329,12 +277,12 @@ for (const layer of LAYERS) {
       name: p.base,
       side: p.side,
       kind: p.kind,
-      region: regionFor(layer.id, p.base, p.chain, center, bodyBox),
+      region: regionFor(p.base, p.chain, center, bodyBox),
       groups: p.chain.slice(0, 4),
     });
   }
 
-  await doc.transform(unpartition(), meshopt({ encoder: MeshoptEncoder, level: 'high' }));
+  await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'high' }));
   const out = join(ROOT, 'public/models', `${layer.id}.glb`);
   await io.write(out, doc);
   writeFileSync(join(ROOT, 'public/data', `${layer.id}.json`), JSON.stringify({ bounds: bodyBox, parts: index }));

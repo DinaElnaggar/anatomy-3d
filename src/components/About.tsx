@@ -7,7 +7,7 @@ export function About({ onClose }: { onClose: () => void }) {
         </button>
         <h2>About Anatomy 3D</h2>
         <p>
-          An interactive 3D atlas of the human skeleton, joints, muscles, nervous system and organs. Drag to rotate, pinch or scroll
+          An interactive 3D atlas of the human skeleton, joints, muscles and nervous system. Drag to rotate, pinch or scroll
           to zoom, two-finger drag (or right-drag) to pan, and tap a structure to learn about it.
         </p>
         <h3>How to use</h3>
@@ -33,7 +33,7 @@ export function About({ onClose }: { onClose: () => void }) {
           <li>
             Also includes adapted models: “Brainder” and “White matter” (University of Washington), “Cranial Nerves
             and Foramina” (University of Dundee, CAHID, CC BY 4.0) and “Anatomy of the Inner Ear” (University of Dundee
-            School of Medicine, CC BY-NC-SA 4.0) and “Kidney” (lissiecowley, CC BY-NC 4.0).
+            School of Medicine, CC BY-NC-SA 4.0).
           </li>
           <li>
             Descriptions: adapted from <a href="https://en.wikipedia.org" target="_blank" rel="noreferrer">Wikipedia</a>{' '}
