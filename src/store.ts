@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { groupRefs, type MuscleGroup } from './groups';
-import type { LayerId, LayerIndex, PartRef, RegionId } from './types';
+import { OPTIONAL_KINDS, type LayerId, type LayerIndex, type PartRef, type RegionId } from './types';
 
 interface LayerState {
   visible: boolean;
@@ -30,7 +30,8 @@ interface AppState {
   setRegion: (r: RegionId) => void;
   setShowOptional: (v: boolean) => void;
   select: (ref: PartRef | null, focus?: boolean) => void;
-  selectGroup: (g: MuscleGroup) => void;
+  /** `refs` is given when the members are not all in the group's own layer. */
+  selectGroup: (g: MuscleGroup, refs?: PartRef[]) => void;
   setHovered: (ref: PartRef | null) => void;
   setHideOthers: (v: boolean) => void;
   setSheetHeight: (h: number) => void;
@@ -46,6 +47,8 @@ export const useStore = create<AppState>((set) => ({
     skeleton: { visible: true, opacity: 1 },
     muscles: { visible: false, opacity: 1 },
     nerves: { visible: false, opacity: 1 },
+    joints: { visible: false, opacity: 1 },
+    organs: { visible: false, opacity: 1 },
   },
   loaded: ['skeleton'],
   region: 'all',
@@ -79,18 +82,20 @@ export const useStore = create<AppState>((set) => ({
         ? s.layers
         : { ...s.layers, [ref.layer]: { ...s.layers[ref.layer], visible: true } };
       const region = part && s.region !== 'all' && s.region !== part.region ? 'all' : s.region;
-      const showOptional = s.showOptional || (part ? ['fascia', 'bursa'].includes(part.kind) : false);
+      const showOptional = s.showOptional || (part ? OPTIONAL_KINDS.includes(part.kind) : false);
       const loaded = s.loaded.includes(ref.layer) ? s.loaded : [...s.loaded, ref.layer];
       return { selected: ref, group: null, layers, region, showOptional, loaded, focusTick: focus ? s.focusTick + 1 : s.focusTick };
     }),
-  selectGroup: (def) =>
+  selectGroup: (def, given) =>
     set((s) => {
-      const layer = def.layer;
-      const layers = s.layers[layer].visible ? s.layers : { ...s.layers, [layer]: { ...s.layers[layer], visible: true } };
-      const loaded = s.loaded.includes(layer) ? s.loaded : [...s.loaded, layer];
+      const refs = given ?? groupRefs(def, s.index);
+      const layers = { ...s.layers };
+      const used = new Set([def.layer, ...refs.map((r) => r.layer)]);
+      for (const l of used) layers[l] = { ...layers[l], visible: true };
+      const loaded = [...new Set([...s.loaded, ...used])];
       return {
         selected: null,
-        group: { def, refs: groupRefs(def, s.index) },
+        group: { def, refs },
         layers,
         loaded,
         region: 'all',
