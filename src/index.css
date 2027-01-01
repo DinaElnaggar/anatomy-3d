@@ -574,6 +574,13 @@ a {
   padding: 0.5rem 1rem calc(env(safe-area-inset-bottom) + 1rem);
 }
 
+/* keep the layer buttons clear of the info panel */
+@media (min-width: 801px) {
+  .app:has(.info) .layer-pills {
+    left: calc((100% - 390px) / 2);
+  }
+}
+
 /* ---------- my scans ---------- */
 .scans {
   position: fixed;

@@ -24,7 +24,8 @@ interface Info {
 }
 
 export function ScanView({ series }: { series: Series }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const nvRef = useRef<Niivue | null>(null);
   const range = useRef<[number, number]>([0, 1]);
   const [info, setInfo] = useState<Info | null>(null);
@@ -38,6 +39,11 @@ export function ScanView({ series }: { series: Series }) {
   // one viewer per series: the parent sets `key`, so this runs once
   useEffect(() => {
     let gone = false;
+    // a fresh canvas each time: once its WebGL context is given back (below) a canvas
+    // cannot be used again, and React's StrictMode runs this effect twice in development
+    const canvas = document.createElement('canvas');
+    boxRef.current!.prepend(canvas);
+    canvasRef.current = canvas;
     const nv = new Niivue({
       backColor: [0.08, 0.09, 0.11, 1],
       clipPlaneColor: [0, 0, 0, 0],
@@ -49,7 +55,8 @@ export function ScanView({ series }: { series: Series }) {
     });
     nvRef.current = nv;
     (async () => {
-      await nv.attachToCanvas(canvasRef.current!);
+      await nv.attachToCanvas(canvas);
+      if (gone) return;
       const vol = await NVImage.loadFromFile({ file: series.file, name: series.file.name });
       if (gone) return;
       nv.addVolume(vol);
@@ -63,14 +70,17 @@ export function ScanView({ series }: { series: Series }) {
       if (ct && !flat) setLook(CT_LOOKS[0]);
       setInfo({ ct, flat, slices: dims[3], gap: vol.hdr!.pixDims[3] });
     })().catch((e) => {
+      if (gone) return; // closed while it was still starting
       console.error(e);
-      if (!gone) setError(true);
+      setError(true);
     });
     return () => {
       gone = true;
       nv.cleanup();
       // browsers allow only a few WebGL contexts: give this one back now
       nv.gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      canvas.remove();
+      canvasRef.current = null;
     };
   }, [series]);
 
@@ -129,8 +139,7 @@ export function ScanView({ series }: { series: Series }) {
 
   return (
     <div className="scan-view">
-      <div className="scan-canvas">
-        <canvas ref={canvasRef} />
+      <div className="scan-canvas" ref={boxRef}>
         {!info && <p className="scan-status">{error ? 'This scan could not be shown.' : 'Building the 3D view…'}</p>}
       </div>
       {info?.flat && (
