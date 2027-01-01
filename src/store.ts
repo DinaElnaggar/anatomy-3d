@@ -30,7 +30,8 @@ interface AppState {
   setRegion: (r: RegionId) => void;
   setShowOptional: (v: boolean) => void;
   select: (ref: PartRef | null, focus?: boolean) => void;
-  selectGroup: (g: MuscleGroup) => void;
+  /** `refs` is given when the members are not all in the group's own layer. */
+  selectGroup: (g: MuscleGroup, refs?: PartRef[]) => void;
   setHovered: (ref: PartRef | null) => void;
   setHideOthers: (v: boolean) => void;
   setSheetHeight: (h: number) => void;
@@ -83,14 +84,16 @@ export const useStore = create<AppState>((set) => ({
       const loaded = s.loaded.includes(ref.layer) ? s.loaded : [...s.loaded, ref.layer];
       return { selected: ref, group: null, layers, region, showOptional, loaded, focusTick: focus ? s.focusTick + 1 : s.focusTick };
     }),
-  selectGroup: (def) =>
+  selectGroup: (def, given) =>
     set((s) => {
-      const layer = def.layer;
-      const layers = s.layers[layer].visible ? s.layers : { ...s.layers, [layer]: { ...s.layers[layer], visible: true } };
-      const loaded = s.loaded.includes(layer) ? s.loaded : [...s.loaded, layer];
+      const refs = given ?? groupRefs(def, s.index);
+      const layers = { ...s.layers };
+      const used = new Set([def.layer, ...refs.map((r) => r.layer)]);
+      for (const l of used) layers[l] = { ...layers[l], visible: true };
+      const loaded = [...new Set([...s.loaded, ...used])];
       return {
         selected: null,
-        group: { def, refs: groupRefs(def, s.index) },
+        group: { def, refs },
         layers,
         loaded,
         region: 'all',

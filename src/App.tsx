@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { About } from './components/About';
 import { Controls } from './components/Controls';
 import { InfoPanel } from './components/InfoPanel';
@@ -7,6 +7,9 @@ import { Search } from './components/Search';
 import { Viewer } from './components/Viewer';
 import { useStore } from './store';
 import { LAYERS, displayName, type LayerIndex } from './types';
+
+// loaded on first use: the scan readers are large
+const Scans = lazy(() => import('./components/Scans'));
 
 function HoverLabel() {
   const name = useStore((s) => {
@@ -35,6 +38,8 @@ export default function App() {
   const resetView = useStore((s) => s.resetView);
   const [sheet, setSheet] = useState(false);
   const [about, setAbout] = useState(false);
+  // once opened it stays mounted, so the scans are kept while looking at the body
+  const [scans, setScans] = useState<'never' | 'open' | 'hidden'>('never');
 
   useEffect(() => {
     for (const l of LAYERS) {
@@ -54,6 +59,10 @@ export default function App() {
         </div>
         <Search />
         <div className="top-actions">
+          <button className="install scans-open" onClick={() => setScans('open')} aria-label="My scans">
+            <span aria-hidden>🩻</span>
+            <span className="install-label">My scans</span>
+          </button>
           <InstallButton />
           <button className="icon" onClick={resetView} title="Reset view" aria-label="Reset view">
             ⟲
@@ -94,6 +103,11 @@ export default function App() {
 
       <InfoPanel />
       <HoverLabel />
+      {scans !== 'never' && (
+        <Suspense fallback={<div className="scans">Loading…</div>}>
+          <Scans hidden={scans === 'hidden'} onHide={() => setScans('hidden')} />
+        </Suspense>
+      )}
       {about && <About onClose={() => setAbout(false)} />}
     </div>
   );

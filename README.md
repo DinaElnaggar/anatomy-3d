@@ -12,6 +12,11 @@ phones as an app (PWA).
 - **Search** across about 1,500 named structures, plus **muscle groups** such
   as hip flexors, quadriceps, hamstrings and rotator cuff. Choosing a group
   highlights all its muscles together (see `src/groups.ts` to add more).
+- **My scans:** open your own CT or MRI (DICOM folder, CD or .zip, or NIfTI) as
+  a 3D view you can turn, cut into and save as a video. X-rays and photos are
+  shown flat, because one image has no depth. Add or paste a report and the
+  bones, muscles and nerves it names light up on the body. Files are read on
+  the device and never uploaded.
 - **Region filter:** head & neck, trunk, upper limb, lower limb.
 - **Works offline** after the first visit, and installs to the home screen.
 
@@ -29,6 +34,7 @@ Open the address it prints (usually http://localhost:5173).
 ```bash
 npm run build     # production build in dist/
 npm run preview   # serve the production build
+npm test          # check how reports are read
 ```
 
 ## Deploy on Vercel
@@ -90,6 +96,10 @@ matches each part to its description and splits it into sections.
   School of Medicine, **CC BY-NC-SA 4.0**, non-commercial).
 - **Descriptions:** adapted from [Wikipedia](https://en.wikipedia.org)
   (CC BY-SA 4.0), as collected by Z-Anatomy.
+
+- **Scan viewer:** [NiiVue](https://github.com/niivue/niivue) and
+  [dcm2niix](https://github.com/rordenlab/dcm2niix) (BSD-2-Clause);
+  [PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0).
 
 The models and texts in `public/models`, `public/data` and `public/desc` are
 shared under **CC BY-SA 4.0**; see [`ATTRIBUTION.md`](ATTRIBUTION.md). The

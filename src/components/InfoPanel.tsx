@@ -98,6 +98,7 @@ export function InfoPanel() {
   };
 
   if (!open) return null;
+  const fromReport = group?.def.id === 'report';
   const layerId = part ? selected!.layer : group!.def.layer;
   const layer = LAYERS.find((l) => l.id === layerId)!;
   const region = part ? REGIONS.find((r) => r.id === part.region)?.label : undefined;
@@ -128,8 +129,8 @@ export function InfoPanel() {
         <div className="title">
           <h2>{part ? displayName(part) : group!.def.name}</h2>
           <div className="meta">
-            <span className={`tag ${layer.id}`}>{layer.label}</span>
-            {part ? <span className="tag">{part.kind}</span> : <span className="tag group">Muscle group</span>}
+            {!fromReport && <span className={`tag ${layer.id}`}>{layer.label}</span>}
+            {part ? <span className="tag">{part.kind}</span> : <span className="tag group">{fromReport ? 'My report' : 'Muscle group'}</span>}
             {region && <span className="tag">{region}</span>}
           </div>
         </div>
@@ -145,7 +146,7 @@ export function InfoPanel() {
         </button>
       </header>
       <div className="actions">
-        <button onClick={() => (part ? select(selected, true) : selectGroup(group!.def))}>🔍 Zoom to</button>
+        <button onClick={() => (part ? select(selected, true) : selectGroup(group!.def, group!.refs))}>🔍 Zoom to</button>
         <button className={hideOthers ? 'on' : ''} onClick={() => setHideOthers(!hideOthers)}>
           {hideOthers ? '👁 Show others' : part ? '◎ Show only this' : '◎ Show only these'}
         </button>
@@ -167,7 +168,7 @@ export function InfoPanel() {
             {group.def.summary.map((p, i) => (
               <p key={i}>{p}</p>
             ))}
-            <h4>Muscles in this group</h4>
+            <h4>{fromReport ? 'Parts named in the report' : 'Muscles in this group'}</h4>
             <ul className="members">
               {members.map((m) => (
                 <li key={m.name}>
@@ -177,7 +178,9 @@ export function InfoPanel() {
                 </li>
               ))}
             </ul>
-            <p className="source">Group summary written for this app; not yet reviewed by a medical professional.</p>
+            {!fromReport && (
+              <p className="source">Group summary written for this app; not yet reviewed by a medical professional.</p>
+            )}
           </>
         )}
         {part?.descOf && (

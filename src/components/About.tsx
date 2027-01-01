@@ -16,6 +16,10 @@ export function About({ onClose }: { onClose: () => void }) {
           <li>Tap a part to highlight it and read its description. Tap empty space to clear.</li>
           <li>“Show only this” hides everything else.</li>
           <li>Search a muscle group, such as “hip flexors” or “rotator cuff”, to highlight all its muscles at once.</li>
+          <li>
+            “My scans” turns your own CT or MRI files into a 3D view, and shows the parts named in your report on the
+            body. Your files never leave your device.
+          </li>
           <li>Install it on your phone with the “Install app” button at the top.</li>
         </ul>
         <h3>Credits &amp; licence</h3>

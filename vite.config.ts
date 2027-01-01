@@ -28,8 +28,9 @@ export default defineConfig({
       workbox: {
         // App shell + part lists are cached on install; the large 3D models and
         // descriptions are cached the first time they are opened.
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}', 'data/*.json'],
-        globIgnores: ['desc/**'],
+        globPatterns: ['**/*.{js,mjs,wasm,css,html,svg,png,webmanifest}', 'data/*.json'],
+        // blosc, lz4, zstd: zarr readers inside NiiVue that this app never uses
+        globIgnores: ['desc/**', 'assets/{blosc,lz4,zstd}-*.js'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         runtimeCaching: [
           {
@@ -46,6 +47,9 @@ export default defineConfig({
       },
     }),
   ],
+  // its web worker is lost when the dev server pre-bundles it
+  optimizeDeps: { exclude: ['@niivue/dcm2niix'] },
+  worker: { format: 'es' },
   build: {
     chunkSizeWarningLimit: 1500,
   },
